@@ -68,6 +68,7 @@ button.on{background:var(--ac);color:#201800;border-color:var(--ac)}
 </select>
 <button id="now">Jetzt</button>
 <button id="nt" title="Himmel immer dunkel zeigen">Nachthimmel</button>
+<button id="wxb" class="on" title="Echtes Wetter am Standort an oder aus">Wetter</button>
 <button id="snd" title="Entspannende Klänge an oder aus (Taste M)">Klang</button>
 <input type="datetime-local" id="dt" aria-label="Datum und Uhrzeit">
 <span class="g"></span>
@@ -131,7 +132,7 @@ const stars=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random
 function info(){const W=wx(T),sh=shower(T),np=nextPeak(T),e=elong(T),il=(1-Math.cos(e*R))/2;
  put($("dd"),new Date(T).toLocaleString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}));
  put($("pn"),pname(e));put($("pl"),Math.round(il*100)+"&nbsp;% beleuchtet");
- put($("dl"),`<dt>Mondalter</dt><dd>${(e/360*SYN).toFixed(1).replace(".",",")} Tage</dd><dt>Nächster Vollmond</dt><dd>${fmt(nextAt(T,180))}</dd><dt>Nächster Neumond</dt><dd>${fmt(nextAt(T,0))}</dd><dt>Sternschnuppen</dt><dd>${sh?sh.name+" ("+Math.round(sh.f*100)+"&nbsp;% der Spitze)":"nur vereinzelt"}</dd><dt>Nächster Höhepunkt</dt><dd>${np.n}, ${new Date(np.t).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}</dd><dt>Wetter</dt><dd>${W?Math.round(W.cloud_cover)+"&nbsp;% Wolken, "+Math.round(W.wind_speed_10m)+" m/s Wind"+(W.precipitation>.05?", "+W.precipitation.toFixed(1).replace(".",",")+" mm/h Niederschlag":""):"keine Daten für diesen Zeitpunkt"}</dd>`)}
+ put($("dl"),`<dt>Mondalter</dt><dd>${(e/360*SYN).toFixed(1).replace(".",",")} Tage</dd><dt>Nächster Vollmond</dt><dd>${fmt(nextAt(T,180))}</dd><dt>Nächster Neumond</dt><dd>${fmt(nextAt(T,0))}</dd><dt>Sternschnuppen</dt><dd>${sh?sh.name+" ("+Math.round(sh.f*100)+"&nbsp;% der Spitze)":"nur vereinzelt"}</dd><dt>Nächster Höhepunkt</dt><dd>${np.n}, ${new Date(np.t).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}</dd><dt>Wetter</dt><dd>${W?Math.round(W.cloud_cover)+"&nbsp;% Wolken, "+Math.round(W.wind_speed_10m)+" m/s Wind"+(W.precipitation>.05?", "+W.precipitation.toFixed(1).replace(".",",")+" mm/h Niederschlag":""):wxOn?"keine Daten für diesen Zeitpunkt":"ausgeschaltet"}</dd>`)}
 
 function drawSys(){
  const[c,w,h]=fit(sys);c.clearRect(0,0,w,h);
@@ -185,7 +186,7 @@ document.addEventListener("keydown",e=>{const tg=e.target.tagName;if(tg==="INPUT
 // Himmelsansicht aus Mitteleuropa (49° N, 12° O)
 let LAT=49*R,LON=12;const EPS=23.4393*R,cam={az:180,alt:22,fov:85};
 const IO=[[7.005,48.331],[3.395,76.68],[0,0],[1.85,49.558],[1.303,100.464],[2.489,113.665],[.773,74.006],[1.77,131.784]];
-let night=false,DT=0,metT=2,sd=null,CT=0,WX=0,WY=0,WXD=null;const met=[];
+let night=false,DT=0,metT=2,sd=null,CT=0,WX=0,WY=0,WXD=null,wxOn=true;const met=[];
 const SD=Array.from({length:380},()=>[Math.random()*6.2832,Math.asin(2*Math.random()-1),Math.random()**3*.7+.2]);
 const NS=[["Sirius",6.752,-16.72],["Polaris",2.53,89.26],["Wega",18.616,38.78],["Arktur",14.261,19.18],["Capella",5.278,46],["Beteigeuze",5.919,7.41],["Rigel",5.242,-8.2],["Aldebaran",4.599,16.51],["Deneb",20.69,45.28],["Atair",19.846,8.87],["Regulus",10.139,11.97],["Antares",16.49,-26.43],["Spika",13.42,-11.16],["Prokyon",7.655,5.22],["Pollux",7.755,28.03]];
 // Sternbilder: Name, Sterne [Rektaszension h, Deklination °], Linien
@@ -261,7 +262,7 @@ const WV=["cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high","
 let FL=0,BOLT=null;
 function loadWX(){const url=`https://api.open-meteo.com/v1/forecast?latitude=${(LAT/R).toFixed(2)}&longitude=${LON.toFixed(2)}&hourly=${WV.join(",")}&past_days=92&forecast_days=16&timezone=GMT&wind_speed_unit=ms`;
  fetch(url).then(r=>r.json()).then(j=>{const H=j.hourly;if(H&&H.time)WXD={t0:Date.parse(H.time[0]+":00Z"),n:H.time.length,h:H}}).catch(()=>{})}
-function wx(t){if(!WXD)return null;const f=(t-WXD.t0)/36e5,i=Math.floor(f);if(i<0||i>=WXD.n-1)return null;const u=f-i,H=WXD.h,
+function wx(t){if(!WXD||!wxOn)return null;const f=(t-WXD.t0)/36e5,i=Math.floor(f);if(i<0||i>=WXD.n-1)return null;const u=f-i,H=WXD.h,
  g=(k,d=0)=>{const a=H[k][i],b=H[k][i+1];return a==null||b==null?d:a+(b-a)*u},o={};
  for(const k of["cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high","wind_speed_10m","precipitation"])o[k]=g(k);
  o.visibility=g("visibility",24000);o.wind_direction_10m=H.wind_direction_10m[i]||0;o.code=H.weather_code[i]||0;return o}
@@ -375,6 +376,7 @@ sky.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointe
 sky.onpointerup=sky.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};
 sky.onwheel=e=>{e.preventDefault();cam.fov=Math.min(Math.max(cam.fov*Math.exp(e.deltaY*.0015),25),110)};
 $("nt").onclick=()=>{night=!night;$("nt").classList.toggle("on",night)};
+$("wxb").onclick=()=>{wxOn=!wxOn;$("wxb").classList.toggle("on",wxOn)};
 
 // Vollbild per Klick ins Fenster: öffnen und schließen
 function fs(el){const on=el.classList.contains("fs"),D=document;
