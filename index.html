@@ -259,7 +259,7 @@ function lens(c,cv,w,h){const a=Math.max(8,w/3|0),b=Math.max(8,h/3|0),a2=Math.ma
  const v=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.hypot(w,h)/2);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,4,12,.5)");c.fillStyle=v;c.fillRect(0,0,w,h)}
 // Wetterdaten (Open-Meteo): Standort des Besuchers, sonst Mitteleuropa
 const WV=["cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high","wind_speed_10m","wind_direction_10m","precipitation","weather_code","visibility"];
-let FL=0,BOLT=null;
+let FL=0,BOLT=null;const RD=[];
 function loadWX(){const url=`https://api.open-meteo.com/v1/forecast?latitude=${(LAT/R).toFixed(2)}&longitude=${LON.toFixed(2)}&hourly=${WV.join(",")}&past_days=92&forecast_days=16&timezone=GMT&wind_speed_unit=ms`;
  fetch(url).then(r=>r.json()).then(j=>{const H=j.hourly;if(H&&H.time)WXD={t0:Date.parse(H.time[0]+":00Z"),n:H.time.length,h:H}}).catch(()=>{})}
 function wx(t){if(!WXD||!wxOn)return null;const f=(t-WXD.t0)/36e5,i=Math.floor(f);if(i<0||i>=WXD.n-1)return null;const u=f-i,H=WXD.h,
@@ -357,10 +357,12 @@ function drawSky(){
    if(q.every(Boolean)){c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()}}});
  if(fog>.05){const fh=fp*(.5+.9*fog),fg=c.createLinearGradient(0,hy-fh,0,hy+fp*.15);fg.addColorStop(0,`rgba(${hor},0)`);fg.addColorStop(.7,`rgba(${hor},${.55*fog})`);fg.addColorStop(1,`rgba(${hor},${.8*fog})`);c.fillStyle=fg;c.fillRect(0,hy-fh,w,fh+fp*.15)}
  if(W){const sn=[71,73,75,77,85,86].includes(W.code),p2=W.precipitation,n=(p2>.05||sn&&p2>0)?Math.min(380,Math.round(50+p2*90)):0;
-  if(n){const wv=Math.sin((W.wind_direction_10m+180)*R)*W.wind_speed_10m;c.lineWidth=1;c.strokeStyle="rgba(190,205,230,.28)";c.fillStyle="rgba(240,245,255,.7)";c.beginPath();
-   for(let i=0;i<n;i++){const x=((i*137.5+CT*wv*(sn?6:14))%w+w)%w,y=((i*61.8+CT*(sn?60:650))%h+h)%h;
-    if(sn){const sx=Math.sin(CT+i)*8;c.moveTo(x+sx+1.6,y);c.arc(x+sx,y,1.6,0,7)}else{c.moveTo(x,y);c.lineTo(x-wv*1.2,y-14)}}
-   if(sn)c.fill();else c.stroke()}
+  if(n){const wv=Math.sin((W.wind_direction_10m+180)*R)*W.wind_speed_10m,gust=Math.sin(CT*.7)+Math.sin(CT*1.9+1),nd=y=>({x:Math.random()*(w+200)-100,y,z:Math.random()**2,ph:Math.random()*6.28});
+   while(RD.length<n)RD.push(nd(Math.random()*h));if(RD.length>n)RD.length=n;
+   for(const o of RD){const sp=sn?25+o.z*60:260+o.z*900+Math.random()*80,dx=sn?Math.sin(CT*.8+o.ph)*30+wv*8:wv*(8+o.z*10)+gust*(6+o.z*10)+(Math.random()-.5)*40;
+    o.y+=sp*DT;o.x+=dx*DT;if(o.y>h+30||o.x<-120||o.x>w+120){o.y=-Math.random()*h*.4-10;o.x=Math.random()*(w+200)-100;o.z=Math.random()**2}
+    if(sn){c.fillStyle=`rgba(240,245,255,${.35+.5*o.z})`;c.beginPath();c.arc(o.x,o.y,1+o.z*2,0,7);c.fill()}
+    else{const L=6+o.z*22,k=dx/sp;c.strokeStyle=`rgba(190,205,230,${.1+.35*o.z})`;c.lineWidth=.6+o.z*1.2;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x-k*L,o.y-L);c.stroke()}}}
   if(W.code>=95&&Math.random()<DT*.4){FL=1;let x=w*(.15+Math.random()*.7),y=0;BOLT=[[x,0]];while(y<hy-10){y+=20+Math.random()*30;x+=(Math.random()-.5)*50;BOLT.push([x,Math.min(y,hy)])}}}
  if(FL>.02){c.fillStyle=`rgba(200,210,255,${.45*FL})`;c.fillRect(0,0,w,h);
   if(BOLT&&FL>.5){c.strokeStyle=`rgba(255,255,255,${FL})`;c.lineWidth=2;c.shadowColor="#bcd0ff";c.shadowBlur=14;c.beginPath();BOLT.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.shadowBlur=0}
@@ -394,7 +396,7 @@ if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>place(p.coo
 // Klang: sanftes Windspiel mit Web Audio, an- und abschaltbar
 const SC=[-12,-10,-8,-5,-3,0,2,4,7,9,12,14,16,19,21],LOOP=[5,-1,9,-1,11,-1,8,-1,7,-1,-1,9,-1,6,-1,-1,10,-1,9,-1,7,-1,5,-1,4,-1,6,-1,5,-1,-1,-1];
 const hzN=i=>587.33*Math.pow(2,SC[i]/12);
-let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0;
+let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0,RG=null,RT=null,RL=0,dropT=0;
 function bell(t,f,v){const o=AC.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+.008);o.gain.setTargetAtTime(0,t+.01,1.2);o.connect(BUS);
  [[1,1,4.5],[2.76,.3,2.6],[5.4,.12,1.4],[8.93,.05,.8]].forEach(([r,a,d])=>{if(f*r>12000)return;const s=AC.createOscillator(),g=AC.createGain();s.frequency.value=f*r;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.1)})}
 function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;MG.connect(AC.destination);
@@ -405,16 +407,28 @@ function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.
  const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type="bandpass";bp.frequency.value=450;bp.Q.value=.7;WG=AC.createGain();WG.gain.value=.03;
  const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.07;lg.gain.value=200;lf.connect(lg);lg.connect(bp.frequency);ns.connect(bp);bp.connect(WG);WG.connect(MG);ns.start();lf.start();
- [146.83,220.5].forEach(f=>{const s=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();s.frequency.value=f;g.gain.value=.012;lp.type="lowpass";lp.frequency.value=700;s.connect(lp);lp.connect(g);g.connect(MG);s.start()})}
-function sched(){const lim=AC.currentTime+1.2;while(nextT<lim){const i=LOOP[step%LOOP.length];
+ [146.83,220.5].forEach(f=>{const s=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();s.frequency.value=f;g.gain.value=.012;lp.type="lowpass";lp.frequency.value=700;s.connect(lp);lp.connect(g);g.connect(MG);s.start()});
+ const mkN=(lo,hi,out)=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;let n0=s;if(lo){const h=AC.createBiquadFilter();h.type="highpass";h.frequency.value=lo;n0.connect(h);n0=h}
+  const l=AC.createBiquadFilter();l.type="lowpass";l.frequency.value=hi;n0.connect(l);l.connect(out);s.start();return l};
+ RG=AC.createGain();RG.gain.value=0;RG.connect(BUS);const rl=mkN(500,4500,RG),lf2=AC.createOscillator(),lg2=AC.createGain();lf2.frequency.value=.13;lg2.gain.value=700;lf2.connect(lg2);lg2.connect(rl.frequency);lf2.start();
+ RT=AC.createGain();RT.gain.value=0;RT.connect(MG);mkN(0,200,RT)}
+function plip(t){const s=AC.createOscillator(),g=AC.createGain(),f0=500+Math.random()*700,p=AC.createStereoPanner?AC.createStereoPanner():null;
+ s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(f0*(1.8+Math.random()*1.2),t+.05);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05+Math.random()*.06,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12+Math.random()*.1);
+ s.connect(g);if(p){p.pan.value=Math.random()*1.6-.8;g.connect(p);p.connect(BUS)}else g.connect(BUS);s.start(t);s.stop(t+.3)}
+function sched(){const lim=AC.currentTime+1.2;if(dropT<AC.currentTime)dropT=AC.currentTime;
+ while(dropT<lim){if(RL>.02)plip(dropT);dropT+=-Math.log(1-Math.random())/(RL*6+.4)}
+ while(nextT<lim){const i=LOOP[step%LOOP.length];
  if(i>=0&&Math.random()>.12)bell(nextT+(Math.random()-.5)*.03,hzN(i),.16*(.7+Math.random()*.5));
  if(Math.random()<.1)bell(nextT+Math.random()*.4,hzN(Math.random()*SC.length|0),.07);
  if(Math.random()<.035){const k=SC.length-1-(Math.random()*4|0),m=4+(Math.random()*3|0);for(let n=0;n<m;n++)bell(nextT+n*(.07+Math.random()*.05),hzN(Math.max(0,k-n*(1+(Math.random()*2|0)))),.08)}
  nextT+=.55;step++}}
 function sound(on){
- if(on){if(!AC)build();AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.5,AC.currentTime,.4);nextT=AC.currentTime+.1;if(!timer)timer=setInterval(sched,200)}
+ if(on){if(!AC)build();AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.5,AC.currentTime,.4);nextT=dropT=AC.currentTime+.1;if(!timer)timer=setInterval(sched,200)}
  else if(AC){MG.gain.setTargetAtTime(0,AC.currentTime,.3);clearInterval(timer);timer=null;setTimeout(()=>{if(!onA)AC.suspend()},1500)}}
-function audioTick(n){if(!onA||!AC||n-lastA<500)return;lastA=n;const W=wx(T);WG.gain.setTargetAtTime(.02+Math.min(W?W.wind_speed_10m:4,14)*.005,AC.currentTime,.6)}
+function audioTick(n){if(!onA||!AC||n-lastA<500)return;lastA=n;const W=wx(T),sn=W&&[71,73,75,77,85,86].includes(W.code);
+ WG.gain.setTargetAtTime(.02+Math.min(W?W.wind_speed_10m:4,14)*.005,AC.currentTime,.6);
+ RL=W&&!sn&&W.precipitation>.05?Math.min(1,.2+W.precipitation/3):0;RG.gain.setTargetAtTime(RL*.12,AC.currentTime,.8);RT.gain.setTargetAtTime(RL*.05,AC.currentTime,1.2)}
 $("snd").onclick=()=>{onA=!onA;$("snd").classList.toggle("on",onA);sound(onA)};
 document.addEventListener("visibilitychange",()=>{if(!AC||!onA)return;if(document.hidden)AC.suspend();else AC.resume()});
 let last=performance.now();
