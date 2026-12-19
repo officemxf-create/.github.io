@@ -25,7 +25,6 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,1.05fr)
 #grip::before{content:"";position:absolute;left:50%;top:50%;width:48px;height:5px;margin:-2.5px 0 0 -24px;border-radius:3px;background:rgba(255,255,255,.85)}
 #inf{max-height:70vh;overflow:hidden;opacity:1;transition:max-height .35s ease,opacity .25s}
 #ov.c #inf{max-height:0;opacity:0}
-#vol{width:90px;padding:0;border:0;background:none;accent-color:#f5c451;vertical-align:middle}
 @media(min-width:761px){#dl{grid-template-columns:auto 1fr auto 1fr;max-width:none;gap:4px 18px}}
 #dd{font-size:13px}
 #sky{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.ht{font-size:12px;margin-top:10px;color:rgba(255,255,255,.85)}.ht a{color:#fff;pointer-events:auto}
@@ -57,7 +56,7 @@ button.on{background:var(--ac);color:#201800;border-color:var(--ac)}
 </section>
 <section class="card" id="sc">
 <canvas id="sys"></canvas>
-<div class="cap">Sonnensystem von oben. Bahnen maßstabsgetreu, Planetengrößen und Mondbahn stark übertrieben. Ein Klick ins Fenster öffnet den Vollbild, ein weiterer schließt ihn.</div>
+<div class="cap">Sonnensystem von oben. Bahnen maßstabsgetreu, Planetengrößen und Mondbahn stark übertrieben, die Mondbahn erscheint nur in der Nahansicht. Ein Klick ins Fenster öffnet den Vollbild, ein weiterer schließt ihn.</div>
 </section>
 </main>
 <footer>
@@ -76,7 +75,6 @@ button.on{background:var(--ac);color:#201800;border-color:var(--ac)}
 <button id="nt" title="Himmel immer dunkel zeigen">Nachthimmel</button>
 <button id="wxb" class="on" title="Echtes Wetter am Standort an oder aus">Wetter</button>
 <button id="snd" title="Entspannende Klänge an oder aus (Taste M)">Klang</button>
-<input type="range" id="vol" min="0" max="1" step=".05" value=".7" aria-label="Lautstärke" title="Lautstärke">
 <input type="datetime-local" id="dt" aria-label="Datum und Uhrzeit">
 <span class="g"></span>
 <span id="zm"><button data-e="1.8" class="on">Innere Planeten</button> <button data-e="10.5">Bis Saturn</button> <button data-e="31.5">Bis Neptun</button></span>
@@ -155,9 +153,9 @@ function drawSys(){
  c.font="12px Eina04,system-ui";
  P.forEach(p=>{const q=kepler(p,d),x=cx+q.x*s,y=cy-q.y*s,z=p[7];
   if(p[0]==="Erde"){c.setLineDash([4,5]);c.strokeStyle="rgba(255,220,120,.3)";c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();c.setLineDash([]);
-   const lm=moonL(d)*R,mx=x+28*Math.cos(lm),my=y-28*Math.sin(lm);
-   c.strokeStyle="rgba(200,205,225,.25)";c.beginPath();c.arc(x,y,28,0,7);c.stroke();
-   c.fillStyle="#cfcfd6";c.beginPath();c.arc(mx,my,3.2,0,7);c.fill()}
+   const lm=moonL(d)*R,mr=28*1.8/ext,mx=x+mr*Math.cos(lm),my=y-mr*Math.sin(lm),fa=Math.min(1,Math.max(0,(mr-8)/6));
+   if(fa>0){c.globalAlpha=fa;c.strokeStyle="rgba(200,205,225,.25)";c.beginPath();c.arc(x,y,mr,0,7);c.stroke();
+   c.fillStyle="#cfcfd6";c.beginPath();c.arc(mx,my,Math.max(2,Math.min(3.2,mr*.12)),0,7);c.fill();c.globalAlpha=1}}
   c.fillStyle=p[1];c.beginPath();c.arc(x,y,z,0,7);c.fill();
   c.fillStyle="#cdd5ea";c.fillText(p[0],x+z+5,y-z-3)})}
 
@@ -384,8 +382,9 @@ sky.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointe
  const k=cam.fov/sky.clientHeight;cam.az=nm(cam.az-(e.clientX-o[0])*k);cam.alt=Math.min(Math.max(cam.alt+(e.clientY-o[1])*k,0),89)};
 sky.onpointerup=sky.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};
 sky.onwheel=e=>{e.preventDefault();cam.fov=Math.min(Math.max(cam.fov*Math.exp(e.deltaY*.0015),25),110)};
-$("nt").onclick=()=>{night=!night;$("nt").classList.toggle("on",night)};
-$("wxb").onclick=()=>{wxOn=!wxOn;$("wxb").classList.toggle("on",wxOn)};
+const syncB=()=>{$("nt").classList.toggle("on",night);$("wxb").classList.toggle("on",wxOn)};
+$("nt").onclick=()=>{night=!night;if(night)wxOn=false;syncB()};
+$("wxb").onclick=()=>{wxOn=!wxOn;if(wxOn)night=false;syncB()};
 
 // Vollbild per Klick ins Fenster: öffnen und schließen
 function fs(el){const on=el.classList.contains("fs"),D=document;
@@ -406,7 +405,7 @@ const hzN=i=>587.33*Math.pow(2,SC[i]/12);
 let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0,OG=null,RG=null,RT=null,RL=0,dropT=0;
 function bell(t,f,v){const o=AC.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+.008);o.gain.setTargetAtTime(0,t+.01,1.2);o.connect(BUS);
  [[1,1,4.5],[2.76,.3,2.6],[5.4,.12,1.4],[8.93,.05,.8]].forEach(([r,a,d])=>{if(f*r>12000)return;const s=AC.createOscillator(),g=AC.createGain();s.frequency.value=f*r;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.1)})}
-function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;const comp=AC.createDynamicsCompressor();comp.threshold.value=-26;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.3;OG=AC.createGain();OG.gain.value=+$("vol").value*2.2;MG.connect(comp);comp.connect(OG);OG.connect(AC.destination);AC.onstatechange=()=>{if(!onA)return;aStat=AC.state==="running"?"läuft":"unterbrochen ("+AC.state+"), tippe auf den Bildschirm"};
+function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;const comp=AC.createDynamicsCompressor();comp.threshold.value=-26;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.3;OG=AC.createGain();OG.gain.value=1.5;MG.connect(comp);comp.connect(OG);OG.connect(AC.destination);AC.onstatechange=()=>{if(!onA)return;aStat=AC.state==="running"?"läuft":"unterbrochen ("+AC.state+"), tippe auf den Bildschirm"};
  BUS=AC.createGain();const dry=AC.createGain();dry.gain.value=.55;BUS.connect(dry);dry.connect(MG);
  const rv=AC.createConvolver(),L=AC.sampleRate*3,ib=AC.createBuffer(2,L,AC.sampleRate);
  for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}
@@ -448,7 +447,6 @@ function audioTick(n){if(!onA||!AC||n-lastA<500)return;lastA=n;const W=wx(T),sn=
  RL=W&&!sn&&W.precipitation>.05?Math.min(1,.2+W.precipitation/3):0;RG.gain.setTargetAtTime(RL*.12,AC.currentTime,.8);RT.gain.setTargetAtTime(RL*.05,AC.currentTime,1.2)}
 $("snd").onclick=()=>{onA=!onA;$("snd").classList.toggle("on",onA);sound(onA)};
 document.addEventListener("visibilitychange",()=>{if(!AC||!onA)return;if(document.hidden){AC.suspend();if(SA)SA.pause()}else{AC.resume();if(SA){const p=SA.play();if(p&&p.catch)p.catch(()=>{})}}});
-$("vol").oninput=()=>{if(OG)OG.gain.setTargetAtTime(+$("vol").value*2.2,AC.currentTime,.05)};
 let last=performance.now();
 (function f(n){const dt=Math.min((n-last)/1e3,.1);last=n;
  if(!drag){if(playing)T+=speed*DAY*dt;T+=vel*dt;vel*=Math.pow(.03,dt)}
