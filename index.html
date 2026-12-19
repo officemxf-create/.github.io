@@ -18,13 +18,21 @@ button,select,input{touch-action:manipulation}input{font-size:16px}canvas{-webki
 body{background:var(--bg);color:var(--tx);font:700 15px/1.4 Eina04,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,1.05fr) 1fr;gap:12px;padding:12px 12px 0}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;position:relative;overflow:hidden;min-height:0}
-#mc{padding:16px;text-align:center;overflow-y:auto}
-#dd{color:var(--mu);font-size:13px}
-#sky{width:100%;aspect-ratio:5/4;display:block;margin:8px 0;border-radius:12px;cursor:grab;touch-action:none}.ht{font-size:12px;color:var(--mu);margin-bottom:8px}.ht a{color:inherit}
+#mc{padding:0}
+#ov{position:absolute;left:0;right:0;bottom:0;padding:0 16px 12px;color:#fff;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.65);background:linear-gradient(to top,rgba(2,5,12,.9),rgba(2,5,12,.62) 65%,rgba(2,5,12,0));pointer-events:none;transition:background .3s}
+#ov.c{background:none}
+#grip{display:block;margin:0 auto;width:96px;height:30px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;position:relative}
+#grip::before{content:"";position:absolute;left:50%;top:50%;width:48px;height:5px;margin:-2.5px 0 0 -24px;border-radius:3px;background:rgba(255,255,255,.85)}
+#inf{max-height:70vh;overflow:hidden;opacity:1;transition:max-height .35s ease,opacity .25s}
+#ov.c #inf{max-height:0;opacity:0}
+#vol{width:90px;padding:0;border:0;background:none;accent-color:#f5c451;vertical-align:middle}
+@media(min-width:761px){#dl{grid-template-columns:auto 1fr auto 1fr;max-width:none;gap:4px 18px}}
+#dd{font-size:13px}
+#sky{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.ht{font-size:12px;margin-top:10px;color:rgba(255,255,255,.85)}.ht a{color:#fff;pointer-events:auto}
 #pn{font-size:26px;font-weight:700}
-#pl{color:var(--mu)}
-#dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;margin:14px 0 0;font-size:14px}
-#dl dt{color:var(--mu)}#dl dd{margin:0;text-align:right}
+
+#dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;margin:10px auto 0;max-width:520px;font-size:14px}
+#dl dt{color:rgba(255,255,255,.8)}#dl dd{margin:0;text-align:right}
 canvas{display:block}
 #sys{width:100%;height:100%}
 .cap{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--mu);pointer-events:none}
@@ -37,17 +45,15 @@ button{cursor:pointer}
 button.on{background:var(--ac);color:#201800;border-color:var(--ac)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .g{flex:1}
-@media(max-width:760px){body{height:auto;min-height:100%}main{grid-template-columns:1fr}#sc{height:75vw;min-height:320px}}
+@media(max-width:760px){body{height:auto;min-height:100%}main{grid-template-columns:1fr}#sc{height:75vw;min-height:320px}#mc{height:min(125vw,78vh);min-height:430px}}
 </style>
 </head>
 <body>
 <main>
 <section class="card" id="mc">
-<div id="dd"></div>
 <canvas id="sky"></canvas>
-<div class="ht"><span id="loc">Blick aus Mitteleuropa (49° N, 12° O).</span> Ziehen zum Umschauen, Mausrad zum Zoomen. Planeten und Mond sind zur Sichtbarkeit stark vergrößert, die gestrichelte Linie ist die Ekliptik. Bekannte Sternbilder sind verbunden und beschriftet. Auf dem Touchscreen zoomst du mit zwei Fingern. Ein Klick ins Fenster öffnet den Vollbild, ein weiterer Klick schließt ihn. Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</div>
-<div id="pn"></div><div id="pl"></div>
-<dl id="dl"></dl>
+<div id="ov"><button id="grip" aria-label="Informationen ein- oder ausklappen"></button>
+<div id="inf"><div id="dd"></div><div id="pn"></div><div id="pl"></div><dl id="dl"></dl><div class="ht"><span id="loc">Blick aus Mitteleuropa (49° N, 12° O).</span> Ziehen zum Umschauen, Mausrad zum Zoomen. Planeten und Mond sind zur Sichtbarkeit stark vergrößert, die gestrichelte Linie ist die Ekliptik. Bekannte Sternbilder sind verbunden und beschriftet. Auf dem Touchscreen zoomst du mit zwei Fingern. Ein Klick ins Fenster öffnet den Vollbild, ein weiterer Klick schließt ihn. Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</div></div></div>
 </section>
 <section class="card" id="sc">
 <canvas id="sys"></canvas>
@@ -70,6 +76,7 @@ button.on{background:var(--ac);color:#201800;border-color:var(--ac)}
 <button id="nt" title="Himmel immer dunkel zeigen">Nachthimmel</button>
 <button id="wxb" class="on" title="Echtes Wetter am Standort an oder aus">Wetter</button>
 <button id="snd" title="Entspannende Klänge an oder aus (Taste M)">Klang</button>
+<input type="range" id="vol" min="0" max="1" step=".05" value=".7" aria-label="Lautstärke" title="Lautstärke">
 <input type="datetime-local" id="dt" aria-label="Datum und Uhrzeit">
 <span class="g"></span>
 <span id="zm"><button data-e="1.8" class="on">Innere Planeten</button> <button data-e="10.5">Bis Saturn</button> <button data-e="31.5">Bis Neptun</button></span>
@@ -132,7 +139,7 @@ const stars=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random
 function info(){const W=wx(T),sh=shower(T),np=nextPeak(T),e=elong(T),il=(1-Math.cos(e*R))/2;
  put($("dd"),new Date(T).toLocaleString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}));
  put($("pn"),pname(e));put($("pl"),Math.round(il*100)+"&nbsp;% beleuchtet");
- put($("dl"),`<dt>Mondalter</dt><dd>${(e/360*SYN).toFixed(1).replace(".",",")} Tage</dd><dt>Nächster Vollmond</dt><dd>${fmt(nextAt(T,180))}</dd><dt>Nächster Neumond</dt><dd>${fmt(nextAt(T,0))}</dd><dt>Sternschnuppen</dt><dd>${sh?sh.name+" ("+Math.round(sh.f*100)+"&nbsp;% der Spitze)":"nur vereinzelt"}</dd><dt>Nächster Höhepunkt</dt><dd>${np.n}, ${new Date(np.t).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}</dd><dt>Wetter</dt><dd>${W?Math.round(W.cloud_cover)+"&nbsp;% Wolken, "+Math.round(W.wind_speed_10m)+" m/s Wind"+(W.precipitation>.05?", "+W.precipitation.toFixed(1).replace(".",",")+" mm/h Niederschlag":""):wxOn?"keine Daten für diesen Zeitpunkt":"ausgeschaltet"}</dd>`)}
+ put($("dl"),`<dt>Mondalter</dt><dd>${(e/360*SYN).toFixed(1).replace(".",",")} Tage</dd><dt>Nächster Vollmond</dt><dd>${fmt(nextAt(T,180))}</dd><dt>Nächster Neumond</dt><dd>${fmt(nextAt(T,0))}</dd><dt>Sternschnuppen</dt><dd>${sh?sh.name+" ("+Math.round(sh.f*100)+"&nbsp;% der Spitze)":"nur vereinzelt"}</dd><dt>Nächster Höhepunkt</dt><dd>${np.n}, ${new Date(np.t).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}</dd><dt>Wetter</dt><dd>${W?Math.round(W.cloud_cover)+"&nbsp;% Wolken, "+Math.round(W.wind_speed_10m)+" m/s Wind"+(W.precipitation>.05?", "+W.precipitation.toFixed(1).replace(".",",")+" mm/h Niederschlag":""):wxOn?"keine Daten für diesen Zeitpunkt":"ausgeschaltet"}</dd><dt>Klang</dt><dd>${aStat}</dd>`)}
 
 function drawSys(){
  const[c,w,h]=fit(sys);c.clearRect(0,0,w,h);
@@ -389,17 +396,17 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 let dn=null;
 sky.addEventListener("pointerdown",e=>{if(pts.size>1&&dn)dn[2]=1;else dn=[e.clientX,e.clientY,0]});
 sky.addEventListener("pointermove",e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)dn[2]=1});
-sky.addEventListener("click",()=>{if(dn&&!dn[2])fs(sky);dn=null});
+sky.addEventListener("click",()=>{if(dn&&!dn[2])fs($("mc"));dn=null});
 sys.addEventListener("click",()=>fs($("sc")));
-if(document.fonts)["700 12px Eina04","italic 700 12px Eina04"].forEach(f=>document.fonts.load(f));loadWX();setInterval(loadWX,18e5);
+if(document.fonts)["700 12px Eina04","italic 700 12px Eina04"].forEach(f=>document.fonts.load(f));loadWX();setInterval(loadWX,18e5);$("grip").onclick=()=>$("ov").classList.toggle("c");if(innerWidth<761)$("ov").classList.add("c");
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>place(p.coords.latitude,p.coords.longitude),()=>{},{timeout:10000,maximumAge:36e5});
 // Klang: sanftes Windspiel mit Web Audio, an- und abschaltbar
 const SC=[-12,-10,-8,-5,-3,0,2,4,7,9,12,14,16,19,21],LOOP=[5,-1,9,-1,11,-1,8,-1,7,-1,-1,9,-1,6,-1,-1,10,-1,9,-1,7,-1,5,-1,4,-1,6,-1,5,-1,-1,-1];
 const hzN=i=>587.33*Math.pow(2,SC[i]/12);
-let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0,RG=null,RT=null,RL=0,dropT=0;
+let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0,OG=null,RG=null,RT=null,RL=0,dropT=0;
 function bell(t,f,v){const o=AC.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+.008);o.gain.setTargetAtTime(0,t+.01,1.2);o.connect(BUS);
  [[1,1,4.5],[2.76,.3,2.6],[5.4,.12,1.4],[8.93,.05,.8]].forEach(([r,a,d])=>{if(f*r>12000)return;const s=AC.createOscillator(),g=AC.createGain();s.frequency.value=f*r;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.1)})}
-function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;MG.connect(AC.destination);
+function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;const comp=AC.createDynamicsCompressor();comp.threshold.value=-26;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.3;OG=AC.createGain();OG.gain.value=+$("vol").value*2.2;MG.connect(comp);comp.connect(OG);OG.connect(AC.destination);AC.onstatechange=()=>{if(!onA)return;aStat=AC.state==="running"?"läuft":"unterbrochen ("+AC.state+"), tippe auf den Bildschirm"};
  BUS=AC.createGain();const dry=AC.createGain();dry.gain.value=.55;BUS.connect(dry);dry.connect(MG);
  const rv=AC.createConvolver(),L=AC.sampleRate*3,ib=AC.createBuffer(2,L,AC.sampleRate);
  for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}
@@ -424,13 +431,24 @@ function sched(){const lim=AC.currentTime+1.2;if(dropT<AC.currentTime)dropT=AC.c
  if(Math.random()<.035){const k=SC.length-1-(Math.random()*4|0),m=4+(Math.random()*3|0);for(let n=0;n<m;n++)bell(nextT+n*(.07+Math.random()*.05),hzN(Math.max(0,k-n*(1+(Math.random()*2|0)))),.08)}
  nextT+=.55;step++}}
 function sound(on){
- if(on){if(!AC)build();AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.5,AC.currentTime,.4);nextT=dropT=AC.currentTime+.1;if(!timer)timer=setInterval(sched,200)}
- else if(AC){MG.gain.setTargetAtTime(0,AC.currentTime,.3);clearInterval(timer);timer=null;setTimeout(()=>{if(!onA)AC.suspend()},1500)}}
+ if(on){unlockIOS();try{if(!AC)build()}catch(e){aStat="Fehler: "+(e&&e.message||e);onA=false;$("snd").classList.remove("on");return}
+  const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{});MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.9,AC.currentTime,.4);nextT=dropT=AC.currentTime+.1;if(!timer)timer=setInterval(sched,200);aStat="startet …";
+  setTimeout(()=>{if(!onA||!AC)return;if(AC.state==="running")aStat="läuft";else{aStat="blockiert ("+AC.state+"), Stumm-Schalter prüfen und erneut tippen";const p2=AC.resume();if(p2&&p2.catch)p2.catch(()=>{})}},900)}
+ else{aStat="aus";if(SA)SA.pause();if(AC){MG.gain.setTargetAtTime(0,AC.currentTime,.3);clearInterval(timer);timer=null;setTimeout(()=>{if(!onA)AC.suspend()},1500)}}}
+// iPhone: Stumm-Schalter umgehen (Audio-Sitzung "playback" per stillem Audio-Element) und Zustand anzeigen
+let SA=null,aStat="aus";
+function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ try{if(!SA){const n=1600,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n,true);
+  SA=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));SA.loop=true;SA.setAttribute("playsinline","")}
+  const p=SA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+["touchend","click"].forEach(ev=>document.addEventListener(ev,()=>{if(onA&&AC&&AC.state!=="running"){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}},{passive:true}));
 function audioTick(n){if(!onA||!AC||n-lastA<500)return;lastA=n;const W=wx(T),sn=W&&[71,73,75,77,85,86].includes(W.code);
  WG.gain.setTargetAtTime(.02+Math.min(W?W.wind_speed_10m:4,14)*.005,AC.currentTime,.6);
  RL=W&&!sn&&W.precipitation>.05?Math.min(1,.2+W.precipitation/3):0;RG.gain.setTargetAtTime(RL*.12,AC.currentTime,.8);RT.gain.setTargetAtTime(RL*.05,AC.currentTime,1.2)}
 $("snd").onclick=()=>{onA=!onA;$("snd").classList.toggle("on",onA);sound(onA)};
-document.addEventListener("visibilitychange",()=>{if(!AC||!onA)return;if(document.hidden)AC.suspend();else AC.resume()});
+document.addEventListener("visibilitychange",()=>{if(!AC||!onA)return;if(document.hidden){AC.suspend();if(SA)SA.pause()}else{AC.resume();if(SA){const p=SA.play();if(p&&p.catch)p.catch(()=>{})}}});
+$("vol").oninput=()=>{if(OG)OG.gain.setTargetAtTime(+$("vol").value*2.2,AC.currentTime,.05)};
 let last=performance.now();
 (function f(n){const dt=Math.min((n-last)/1e3,.1);last=n;
  if(!drag){if(playing)T+=speed*DAY*dt;T+=vel*dt;vel*=Math.pow(.03,dt)}
