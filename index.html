@@ -19,6 +19,9 @@ body{background:var(--bg);color:var(--tx);font:700 15px/1.4 Eina04,system-ui,-ap
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,1.05fr) 1fr;gap:12px;padding:12px 12px 0}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;position:relative;overflow:hidden;min-height:0}
 #mc{padding:0}
+#logo{position:absolute;left:14px;top:12px;width:clamp(52px,6.5vw,80px);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))}
+#logo svg{display:block;width:100%;height:auto}
+.fs #logo{left:calc(14px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px))}
 #ov{position:absolute;left:0;right:0;bottom:0;padding:0 16px 12px;color:#fff;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.65);background:linear-gradient(to top,rgba(2,5,12,.9),rgba(2,5,12,.62) 65%,rgba(2,5,12,0));pointer-events:none;transition:background .3s}
 #ov.c{background:none}
 #grip{display:block;margin:0 auto;width:96px;height:30px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;position:relative}
@@ -51,8 +54,9 @@ button.on{background:var(--ac);color:#201800;border-color:var(--ac)}
 <main>
 <section class="card" id="mc">
 <canvas id="sky"></canvas>
+<div id="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99.19 83.93" fill="#fff" role="img" aria-label="Logo"><polygon points="78.36 45.75 55.82 45.75 57.09 50.32 49.3 83.93 33.87 28.4 26.16 61.8 33.53 61.8 30.19 76.3 0 76.3 3.34 61.8 10.77 61.8 21.69 14.51 14.26 14.51 17.64 0.01 43.12 0.01 54.77 41.97 57.36 30.75 81.81 30.75 78.36 45.75"/><polygon points="99.19 0 92.82 27.63 77.43 27.63 80.35 14.98 67.45 14.98 70.9 0 99.19 0"/></svg></div>
 <div id="ov"><button id="grip" aria-label="Informationen ein- oder ausklappen"></button>
-<div id="inf"><div id="dd"></div><div id="pn"></div><div id="pl"></div><dl id="dl"></dl><div class="ht"><span id="loc">Blick aus Mitteleuropa (49° N, 12° O).</span> Ziehen zum Umschauen, Mausrad zum Zoomen. Planeten und Mond sind zur Sichtbarkeit stark vergrößert, die gestrichelte Linie ist die Ekliptik. Bekannte Sternbilder sind verbunden und beschriftet. Auf dem Touchscreen zoomst du mit zwei Fingern. Ein Klick ins Fenster öffnet den Vollbild, ein weiterer Klick schließt ihn. Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</div></div></div>
+<div id="inf"><div id="dd"></div><div id="pn"></div><div id="pl"></div><dl id="dl"></dl><div class="ht"><span id="loc">Blick aus Mitteleuropa (49° N, 12° O).</span> Ziehen zum Umschauen, Mausrad zum Zoomen. Planeten und Mond sind zur Sichtbarkeit stark vergrößert, die gestrichelte Linie ist die Ekliptik. Bekannte Sternbilder sind verbunden und beschriftet. Auf dem Touchscreen zoomst du mit zwei Fingern. Ein Klick ins Fenster öffnet den Vollbild, ein weiterer Klick schließt ihn. Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), abgeglichen mit Daten des Deutschen Wetterdienstes (über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>).</div></div></div>
 </section>
 <section class="card" id="sc">
 <canvas id="sys"></canvas>
@@ -137,7 +141,7 @@ const stars=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random
 function info(){const W=wx(T),sh=shower(T),np=nextPeak(T),e=elong(T),il=(1-Math.cos(e*R))/2;
  put($("dd"),new Date(T).toLocaleString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}));
  put($("pn"),pname(e));put($("pl"),Math.round(il*100)+"&nbsp;% beleuchtet");
- put($("dl"),`<dt>Mondalter</dt><dd>${(e/360*SYN).toFixed(1).replace(".",",")} Tage</dd><dt>Nächster Vollmond</dt><dd>${fmt(nextAt(T,180))}</dd><dt>Nächster Neumond</dt><dd>${fmt(nextAt(T,0))}</dd><dt>Sternschnuppen</dt><dd>${sh?sh.name+" ("+Math.round(sh.f*100)+"&nbsp;% der Spitze)":"nur vereinzelt"}</dd><dt>Nächster Höhepunkt</dt><dd>${np.n}, ${new Date(np.t).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}</dd><dt>Wetter</dt><dd>${W?Math.round(W.cloud_cover)+"&nbsp;% Wolken, "+Math.round(W.wind_speed_10m)+" m/s Wind"+(W.precipitation>.05?", "+W.precipitation.toFixed(1).replace(".",",")+" mm/h Niederschlag":""):wxOn?"keine Daten für diesen Zeitpunkt":"ausgeschaltet"}</dd><dt>Klang</dt><dd>${aStat}</dd>`)}
+ put($("dl"),`<dt>Mondalter</dt><dd>${(e/360*SYN).toFixed(1).replace(".",",")} Tage</dd><dt>Nächster Vollmond</dt><dd>${fmt(nextAt(T,180))}</dd><dt>Nächster Neumond</dt><dd>${fmt(nextAt(T,0))}</dd><dt>Sternschnuppen</dt><dd>${sh?sh.name+" ("+Math.round(sh.f*100)+"&nbsp;% der Spitze)":"nur vereinzelt"}</dd><dt>Nächster Höhepunkt</dt><dd>${np.n}, ${new Date(np.t).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}</dd><dt>Wetter</dt><dd>${W?Math.round(W.cloud_cover)+"&nbsp;% Wolken, "+Math.round(W.wind_speed_10m)+" m/s Wind"+(W.snowfall>.05?", Schnee":"")+(W.precipitation>.05?", "+W.precipitation.toFixed(1).replace(".",",")+" mm/h Niederschlag":"")+(W.dwd?" (DWD abgeglichen)":""):wxOn?"keine Daten für diesen Zeitpunkt":"ausgeschaltet"}</dd><dt>Klang</dt><dd>${aStat}</dd>`)}
 
 function drawSys(){
  const[c,w,h]=fit(sys);c.clearRect(0,0,w,h);
@@ -212,7 +216,7 @@ function ramp(s){if(s<=TB[0][0])return TB[0].slice(1);for(let i=1;i<TB.length;i+
 const spr=document.createElement("canvas");spr.width=spr.height=64;
 const mkL=(n,per,sd,h,sz,asp,th,al,sp,gr)=>({h,asp,th,sp,gr,c:Array.from({length:n},()=>{const r=Math.random()**1.8*26,f=Math.random()*6.28,cu=r*Math.cos(f),cv=r*Math.sin(f);
  return Array.from({length:per},()=>[cu+(Math.random()-.5)*sd,cv+(Math.random()-.5)*sd,sz*(.6+Math.random()*.8),al*(.5+Math.random()),(Math.random()-.5)*.3,Math.random()])}).flat()});
-const LY=[mkL(45,3,3,1,.4,4,.3,.12,1.3,0),mkL(30,7,1.6,.55,.22,1.7,.75,.2,1,.25),mkL(40,5,7,.32,1.1,2.4,.5,.2,.6,.9)];
+const LY=[mkL(45,3,3,1,.4,4,.3,.12,1.3,0),mkL(30,7,1.6,.55,.22,1.7,.75,.2,1,.25),mkL(40,5,7,.32,1.1,2.4,.5,.13,.6,.6)];
 // Meteorströme: Name, Monat, Tag des Höhepunkts, Halbwertsbreite (Tage), Radiant (Rektaszension h, Deklination °), ZHR
 const SH=[["Quadrantiden",1,3,1.5,15.3,49.5,120],["Lyriden",4,22,3,18.1,34,18],["Eta-Aquariden",5,6,5,22.5,-1,50],["Perseiden",8,12,6,3.1,58,100],["Orioniden",10,21,5,6.3,16,20],["Leoniden",11,17,2,10.1,22,15],["Geminiden",12,14,4,7.5,33,150],["Ursiden",12,22,2,14.5,76,10]];
 function shower(t){const y=new Date(t).getFullYear();let b=null;for(const[n,m,d,hw,ra,de,z]of SH){let dd=1e9;for(const yy of[y-1,y,y+1])dd=Math.min(dd,Math.abs(t-new Date(yy,m-1,d,12))/DAY);
@@ -263,15 +267,33 @@ function lens(c,cv,w,h){const a=Math.max(8,w/3|0),b=Math.max(8,h/3|0),a2=Math.ma
  c.drawImage(LA,0,0,w,h);
  const v=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.hypot(w,h)/2);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,4,12,.5)");c.fillStyle=v;c.fillRect(0,0,w,h)}
 // Wetterdaten (Open-Meteo): Standort des Besuchers, sonst Mitteleuropa
-const WV=["cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high","wind_speed_10m","wind_direction_10m","precipitation","weather_code","visibility"];
+const WV=["cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high","wind_speed_10m","wind_direction_10m","precipitation","weather_code","visibility","snowfall","snow_depth"];
 let FL=0,BOLT=null;const RD=[];
 function loadWX(){const url=`https://api.open-meteo.com/v1/forecast?latitude=${(LAT/R).toFixed(2)}&longitude=${LON.toFixed(2)}&hourly=${WV.join(",")}&past_days=92&forecast_days=16&timezone=GMT&wind_speed_unit=ms`;
  fetch(url).then(r=>r.json()).then(j=>{const H=j.hourly;if(H&&H.time)WXD={t0:Date.parse(H.time[0]+":00Z"),n:H.time.length,h:H}}).catch(()=>{})}
+// DWD-Abgleich über Bright Sky (Messwerte und MOSMIX-Vorhersage des Deutschen Wetterdienstes)
+let DWD=null;const CMAP={dry:0,fog:45,rain:61,sleet:73,snow:73,hail:96,thunderstorm:95};
+function loadDWD(){const n=Date.now(),f=t=>new Date(t).toISOString().slice(0,10);
+ fetch(`https://api.brightsky.dev/weather?lat=${(LAT/R).toFixed(2)}&lon=${LON.toFixed(2)}&date=${f(n-2*864e5)}&last_date=${f(n+8*864e5)}`)
+ .then(r=>r.json()).then(j=>{const m=new Map(),nv=v=>v==null?NaN:v;for(const r of j.weather||[])m.set(Math.floor(Date.parse(r.timestamp)/36e5)*36e5,{cc:nv(r.cloud_cover),pr:nv(r.precipitation),ws:nv(r.wind_speed)/3.6,vis:nv(r.visibility),code:CMAP[r.condition]});if(m.size)DWD=m}).catch(()=>{})}
+function dwd(t){if(!DWD)return null;const h0=Math.floor(t/36e5)*36e5,a=DWD.get(h0),b=DWD.get(h0+36e5);if(!a||!b)return null;const u=(t-h0)/36e5,l=k=>a[k]+(b[k]-a[k])*u;
+ return{cc:l("cc"),pr:l("pr"),ws:l("ws"),vis:l("vis"),code:u<.5?a.code:b.code}}
 function wx(t){if(!WXD||!wxOn)return null;const f=(t-WXD.t0)/36e5,i=Math.floor(f);if(i<0||i>=WXD.n-1)return null;const u=f-i,H=WXD.h,
- g=(k,d=0)=>{const a=H[k][i],b=H[k][i+1];return a==null||b==null?d:a+(b-a)*u},o={};
+ g=(k,d=0)=>{const A=H[k];if(!A)return d;const a=A[i],b=A[i+1];return a==null||b==null?d:a+(b-a)*u},o={};
  for(const k of["cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high","wind_speed_10m","precipitation"])o[k]=g(k);
- o.visibility=g("visibility",24000);o.wind_direction_10m=H.wind_direction_10m[i]||0;o.code=H.weather_code[i]||0;return o}
-function place(lat,lon){LAT=lat*R;LON=lon;const el=$("loc");if(el)el.textContent=`Blick von deinem Standort (${Math.abs(lat).toFixed(1)}° ${lat<0?"S":"N"}, ${Math.abs(lon).toFixed(1)}° ${lon<0?"W":"O"}).`;WXD=null;loadWX()}
+ o.visibility=g("visibility",24000);o.snowfall=g("snowfall");o.snow_depth=g("snow_depth");o.wind_direction_10m=(H.wind_direction_10m||[])[i]||0;o.code=(H.weather_code||[])[i]||0;
+ const D=dwd(t);if(D){const dh=Math.abs(t-Date.now())/36e5,k=dh<48?.65:dh<240?.65*(1-(dh-48)/192):0;
+  if(k>0){const mv=(a,b)=>isFinite(b)?a+(b-a)*k:a,tot=mv(o.cloud_cover,D.cc),f=tot/Math.max(o.cloud_cover,1);
+   for(const key of["cloud_cover_low","cloud_cover_mid","cloud_cover_high"])o[key]=Math.min(100,o[key]*f);
+   if(o.cloud_cover_low+o.cloud_cover_mid+o.cloud_cover_high<5&&tot>15){o.cloud_cover_mid=tot*.7;o.cloud_cover_high=tot*.5}
+   o.cloud_cover=tot;o.precipitation=mv(o.precipitation,D.pr);o.wind_speed_10m=mv(o.wind_speed_10m,D.ws);o.visibility=mv(o.visibility,D.vis);
+   if(k>.4&&D.code!=null){o.code=D.code;
+    if(D.code===0){o.precipitation=Math.min(o.precipitation,.04);o.snowfall=Math.min(o.snowfall,.04)}
+    else if(D.code>=51&&o.precipitation<.3)o.precipitation=Math.max(.3,isFinite(D.pr)?D.pr:0);
+    if(D.code===73&&o.snowfall<.1)o.snowfall=Math.max(.1,o.precipitation)}
+   o.dwd=true}}
+ return o}
+function place(lat,lon){LAT=lat*R;LON=lon;const el=$("loc");if(el)el.textContent=`Blick von deinem Standort (${Math.abs(lat).toFixed(1)}° ${lat<0?"S":"N"}, ${Math.abs(lon).toFixed(1)}° ${lon<0?"W":"O"}).`;WXD=null;DWD=null;loadWX();loadDWD()}
 function eqOf(l,b){l*=R;b*=R;const x=Math.cos(b)*Math.cos(l),y=Math.cos(b)*Math.sin(l)*Math.cos(EPS)-Math.sin(b)*Math.sin(EPS),z=Math.cos(b)*Math.sin(l)*Math.sin(EPS)+Math.sin(b)*Math.cos(EPS);return[Math.atan2(y,x),Math.asin(z)]}
 function hz(ra,de,lst){const H=lst-ra,cd=Math.cos(de),sd=Math.sin(de),sp=Math.sin(LAT),cp=Math.cos(LAT);
  return[-cd*Math.sin(H),-(cd*Math.cos(H)*sp-sd*cp),cd*Math.cos(H)*cp+sd*sp]}
@@ -282,10 +304,11 @@ function drawSky(){
  const fp=.5*h/Math.tan(cam.fov*R/2),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const pr=v=>{const z=dot(v,F);return z>.02?[w/2+dot(v,Rt)/z*fp,h/2-dot(v,U)/z*fp]:null};
  const strip=(f,n)=>{c.beginPath();let on=false;for(let i=0;i<=n;i++){const p=pr(f(i));if(p){on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=true}else on=false}c.stroke()};
- const W=wx(T),clr=W?(1-W.cloud_cover_low/100)*(1-W.cloud_cover_mid/100)*(1-.35*W.cloud_cover_high/100):1,fog=W?Math.max(Math.min(1,Math.max(0,1-W.visibility/10000)),W.code===45||W.code===48?1:0):0,sv=hz(...eqOf(sunL(d),0),lst),sa=Math.asin(sv[2])/R,dayF=night?0:Math.min(Math.max((sa+16)/22,0),1),tw=night?0:Math.max(0,1-Math.abs(sa+2)/10);
+ const W=wx(T),clr=W?1-.6*(1-(1-W.cloud_cover_low/100)*(1-W.cloud_cover_mid/100)*(1-.35*W.cloud_cover_high/100)):1,fog=W?.8*Math.max(Math.min(1,Math.max(0,1-W.visibility/6000)),W.code===45||W.code===48?1:0):0,sv=hz(...eqOf(sunL(d),0),lst),sa=Math.asin(sv[2])/R,dayF=night?0:Math.min(Math.max((sa+16)/22,0),1),tw=night?0:Math.max(0,1-Math.abs(sa+2)/10);
  const mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),pl=ramp(night?-30:sa),gy=a=>{const l=(a[0]+a[1]+a[2])/3*(1-.3*(1-clr));return[l,l,l]},top=mx(pl.slice(0,3),gy(pl.slice(0,3)),(1-clr)*.75),hor=mx(pl.slice(3),gy(pl.slice(3)),(1-clr)*.75);
  const hp=pr([Math.sin(az),Math.cos(az),0]),hy=hp?Math.min(Math.max(hp[1],40),h):h,g0=c.createLinearGradient(0,0,0,hy);
  g0.addColorStop(0,`rgb(${top})`);g0.addColorStop(.6,`rgb(${mx(top,hor,.55)})`);g0.addColorStop(1,`rgb(${hor})`);c.fillStyle=g0;c.fillRect(0,0,w,h);
+const lum=Math.min(1,.12+.88*Math.max(0,(sa+8)/22)),sc=W?Math.min(1,W.snow_depth*8+(W.snowfall>.05?.15:0)):0,snT=[20+215*lum,24+216*lum,34+216*lum].map(Math.round);
  if(!night){const aS=Math.atan2(sv[0],sv[1])/R,s1=Math.max(0,1-Math.abs(sa-3)/14),s2=Math.max(0,1-Math.abs(sa+3)/8);
   const gl=(A,H,r,col,al)=>{if(al<.01)return;const p=pr(av(A,H));if(!p)return;const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,w,h)};
   gl(aS,Math.max(sa,1),fp*1.5,"255,175,100",.55*s1*clr);gl(aS+180,3,fp*1.7,"215,140,175",.38*s2*clr)}
@@ -352,21 +375,21 @@ function drawSky(){
    c.lineWidth=m.wd*3.2;c.globalAlpha=.22;c.stroke();c.globalAlpha=1;c.lineCap="butt";
    const hg=c.createRadialGradient(x,y,0,x,y,m.wd*4);hg.addColorStop(0,`rgba(255,255,255,${al})`);hg.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=hg;c.beginPath();c.arc(x,y,m.wd*4,0,7);c.fill()}}
  // Boden, Horizont, Himmelsrichtungen
- c.fillStyle=c.strokeStyle=`rgb(${mx(hor,[8,12,22],.08)})`;c.lineWidth=1;
+ c.fillStyle=c.strokeStyle=`rgb(${mx(mx(hor,[8,12,22],.08),snT,sc*.85)})`;c.lineWidth=1;
  for(let b=0;b<60;b+=15)for(let a=0;a<360;a+=4){const q=[[a,-b],[a+4,-b],[a+4,-b-15],[a,-b-15]].map(([A,H])=>pr(av(A,H)));
   if(q.every(Boolean)){c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()}}
  {const hh=fp*(.4+.9*fog),hg=c.createLinearGradient(0,hy-hh,0,hy);hg.addColorStop(0,`rgba(${hor},0)`);hg.addColorStop(1,`rgba(${hor},${.6+.35*fog})`);c.fillStyle=hg;c.fillRect(0,hy-hh,w,hh)}
- [[1,3.4,.5],[4,2.2,.28],[9,1.2,.08]].forEach(([k,am,f])=>{c.fillStyle=c.strokeStyle=`rgb(${mx(hor,[8,12,22],f*(1-.8*fog))})`;c.lineWidth=1;
+ [[1,3.4,.5],[4,2.2,.28],[9,1.2,.08]].forEach(([k,am,f])=>{c.fillStyle=c.strokeStyle=`rgb(${mx(mx(hor,[8,12,22],f*(1-.8*fog)),snT,sc*.85)})`;c.lineWidth=1;
   const rh=a=>am*(Math.sin(a*R*3+k)*.5+Math.sin(a*R*7+k*2.3)*.3+Math.sin(a*R*13+k*5)*.2+1)/2;
   for(let a=0;a<360;a+=2){const q=[[a,rh(a)],[a+2,rh(a+2)],[a+2,-12],[a,-12]].map(([A,H])=>pr(av(A,H)));
    if(q.every(Boolean)){c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()}}});
  if(fog>.05){const fh=fp*(.5+.9*fog),fg=c.createLinearGradient(0,hy-fh,0,hy+fp*.15);fg.addColorStop(0,`rgba(${hor},0)`);fg.addColorStop(.7,`rgba(${hor},${.55*fog})`);fg.addColorStop(1,`rgba(${hor},${.8*fog})`);c.fillStyle=fg;c.fillRect(0,hy-fh,w,fh+fp*.15)}
- if(W){const sn=[71,73,75,77,85,86].includes(W.code),p2=W.precipitation,n=(p2>.05||sn&&p2>0)?Math.min(380,Math.round(50+p2*90)):0;
+ if(W){const sn=[71,73,75,77,85,86].includes(W.code)||W.snowfall>.05,p2=W.precipitation,n=sn&&(p2>0||W.snowfall>.05)?Math.min(520,Math.round(90+Math.max(W.snowfall,p2*1.2)*140)):(p2>.05?Math.min(380,Math.round(50+p2*90)):0);
   if(n){const wv=Math.sin((W.wind_direction_10m+180)*R)*W.wind_speed_10m,gust=Math.sin(CT*.7)+Math.sin(CT*1.9+1),nd=y=>({x:Math.random()*(w+200)-100,y,z:Math.random()**2,ph:Math.random()*6.28});
    while(RD.length<n)RD.push(nd(Math.random()*h));if(RD.length>n)RD.length=n;
-   for(const o of RD){const sp=sn?25+o.z*60:260+o.z*900+Math.random()*80,dx=sn?Math.sin(CT*.8+o.ph)*30+wv*8:wv*(8+o.z*10)+gust*(6+o.z*10)+(Math.random()-.5)*40;
+   for(const o of RD){const sp=sn?30+o.z*80:260+o.z*900+Math.random()*80,dx=sn?Math.sin(CT*.8+o.ph)*30+Math.sin(CT*.37+o.ph*2)*18+wv*8+gust*8:wv*(8+o.z*10)+gust*(6+o.z*10)+(Math.random()-.5)*40;
     o.y+=sp*DT;o.x+=dx*DT;if(o.y>h+30||o.x<-120||o.x>w+120){o.y=-Math.random()*h*.4-10;o.x=Math.random()*(w+200)-100;o.z=Math.random()**2}
-    if(sn){c.fillStyle=`rgba(240,245,255,${.35+.5*o.z})`;c.beginPath();c.arc(o.x,o.y,1+o.z*2,0,7);c.fill()}
+    if(sn){c.fillStyle=`rgba(240,245,255,${.35+.5*o.z})`;c.beginPath();c.arc(o.x,o.y,1.2+o.z*2.6,0,7);c.fill()}
     else{const L=6+o.z*22,k=dx/sp;c.strokeStyle=`rgba(190,205,230,${.1+.35*o.z})`;c.lineWidth=.6+o.z*1.2;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x-k*L,o.y-L);c.stroke()}}}
   if(W.code>=95&&Math.random()<DT*.4){FL=1;let x=w*(.15+Math.random()*.7),y=0;BOLT=[[x,0]];while(y<hy-10){y+=20+Math.random()*30;x+=(Math.random()-.5)*50;BOLT.push([x,Math.min(y,hy)])}}}
  if(FL>.02){c.fillStyle=`rgba(200,210,255,${.45*FL})`;c.fillRect(0,0,w,h);
@@ -397,12 +420,12 @@ sky.addEventListener("pointerdown",e=>{if(pts.size>1&&dn)dn[2]=1;else dn=[e.clie
 sky.addEventListener("pointermove",e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)dn[2]=1});
 sky.addEventListener("click",()=>{if(dn&&!dn[2])fs($("mc"));dn=null});
 sys.addEventListener("click",()=>fs($("sc")));
-if(document.fonts)["700 12px Eina04","italic 700 12px Eina04"].forEach(f=>document.fonts.load(f));loadWX();setInterval(loadWX,18e5);$("grip").onclick=()=>$("ov").classList.toggle("c");if(innerWidth<761)$("ov").classList.add("c");
+if(document.fonts)["700 12px Eina04","italic 700 12px Eina04"].forEach(f=>document.fonts.load(f));loadWX();loadDWD();setInterval(()=>{loadWX();loadDWD()},18e5);$("grip").onclick=()=>$("ov").classList.toggle("c");if(innerWidth<761)$("ov").classList.add("c");
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>place(p.coords.latitude,p.coords.longitude),()=>{},{timeout:10000,maximumAge:36e5});
 // Klang: sanftes Windspiel mit Web Audio, an- und abschaltbar
 const SC=[-12,-10,-8,-5,-3,0,2,4,7,9,12,14,16,19,21],LOOP=[5,-1,9,-1,11,-1,8,-1,7,-1,-1,9,-1,6,-1,-1,10,-1,9,-1,7,-1,5,-1,4,-1,6,-1,5,-1,-1,-1];
 const hzN=i=>587.33*Math.pow(2,SC[i]/12);
-let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0,OG=null,RG=null,RT=null,RL=0,dropT=0;
+let AC=null,MG=null,BUS=null,WG=null,onA=false,nextT=0,step=0,timer=null,lastA=0,soloT=0,OG=null,RG=null,RT=null,RL=0,dropT=0;
 function bell(t,f,v){const o=AC.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+.008);o.gain.setTargetAtTime(0,t+.01,1.2);o.connect(BUS);
  [[1,1,4.5],[2.76,.3,2.6],[5.4,.12,1.4],[8.93,.05,.8]].forEach(([r,a,d])=>{if(f*r>12000)return;const s=AC.createOscillator(),g=AC.createGain();s.frequency.value=f*r;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.1)})}
 function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;const comp=AC.createDynamicsCompressor();comp.threshold.value=-26;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.3;OG=AC.createGain();OG.gain.value=1.5;MG.connect(comp);comp.connect(OG);OG.connect(AC.destination);AC.onstatechange=()=>{if(!onA)return;aStat=AC.state==="running"?"läuft":"unterbrochen ("+AC.state+"), tippe auf den Bildschirm"};
@@ -418,6 +441,10 @@ function build(){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.
   const l=AC.createBiquadFilter();l.type="lowpass";l.frequency.value=hi;n0.connect(l);l.connect(out);s.start();return l};
  RG=AC.createGain();RG.gain.value=0;RG.connect(BUS);const rl=mkN(500,4500,RG),lf2=AC.createOscillator(),lg2=AC.createGain();lf2.frequency.value=.13;lg2.gain.value=700;lf2.connect(lg2);lg2.connect(rl.frequency);lf2.start();
  RT=AC.createGain();RT.gain.value=0;RT.connect(MG);mkN(0,200,RT)}
+function kal(t,f,v){const o=AC.createGain();o.gain.value=v;o.connect(BUS);
+ [[1,1,1.7,"triangle"],[4.02,.22,.35,"sine"],[6.4,.07,.15,"sine"]].forEach(([r,a,d,ty])=>{const s=AC.createOscillator(),g=AC.createGain();s.type=ty;s.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.05)})}
+function pan(t,f,v){const o=AC.createGain();o.gain.value=v;o.connect(BUS);
+ [[1,1,3.4],[2,.55,2.6],[3.01,.18,1.6],[4.2,.05,.8]].forEach(([r,a,d])=>{const s=AC.createOscillator(),g=AC.createGain();s.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.05)})}
 function plip(t){const s=AC.createOscillator(),g=AC.createGain(),f0=500+Math.random()*700,p=AC.createStereoPanner?AC.createStereoPanner():null;
  s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(f0*(1.8+Math.random()*1.2),t+.05);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05+Math.random()*.06,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12+Math.random()*.1);
@@ -428,6 +455,9 @@ function sched(){const lim=AC.currentTime+1.2;if(dropT<AC.currentTime)dropT=AC.c
  if(i>=0&&Math.random()>.12)bell(nextT+(Math.random()-.5)*.03,hzN(i),.16*(.7+Math.random()*.5));
  if(Math.random()<.1)bell(nextT+Math.random()*.4,hzN(Math.random()*SC.length|0),.07);
  if(Math.random()<.035){const k=SC.length-1-(Math.random()*4|0),m=4+(Math.random()*3|0);for(let n=0;n<m;n++)bell(nextT+n*(.07+Math.random()*.05),hzN(Math.max(0,k-n*(1+(Math.random()*2|0)))),.08)}
+ if(nextT>soloT){const r=Math.random();
+  if(r<.04){const up=Math.random()<.65,sc2=[0,2,4,5,7,9,11,12],sq=up?sc2:sc2.slice().reverse();sq.forEach((m,k)=>kal(nextT+.1+k*.17,587.33*Math.pow(2,m/12),.14));soloT=nextT+sq.length*.17+5}
+  else if(r<.075){const ph=[[0,4,7,4,2,0],[2,4,7,9,7,4],[0,2,4,2,0,-5]][Math.random()*3|0];ph.forEach((m,k)=>pan(nextT+.1+k*.62,293.66*Math.pow(2,m/12),.2));soloT=nextT+ph.length*.62+6}}
  nextT+=.55;step++}}
 function sound(on){
  if(on){unlockIOS();try{if(!AC)build()}catch(e){aStat="Fehler: "+(e&&e.message||e);onA=false;$("snd").classList.remove("on");return}
@@ -442,7 +472,7 @@ function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type="
   SA=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));SA.loop=true;SA.setAttribute("playsinline","")}
   const p=SA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 ["touchend","click"].forEach(ev=>document.addEventListener(ev,()=>{if(onA&&AC&&AC.state!=="running"){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}},{passive:true}));
-function audioTick(n){if(!onA||!AC||n-lastA<500)return;lastA=n;const W=wx(T),sn=W&&[71,73,75,77,85,86].includes(W.code);
+function audioTick(n){if(!onA||!AC||n-lastA<500)return;lastA=n;const W=wx(T),sn=W&&([71,73,75,77,85,86].includes(W.code)||W.snowfall>.05);
  WG.gain.setTargetAtTime(.02+Math.min(W?W.wind_speed_10m:4,14)*.005,AC.currentTime,.6);
  RL=W&&!sn&&W.precipitation>.05?Math.min(1,.2+W.precipitation/3):0;RG.gain.setTargetAtTime(RL*.12,AC.currentTime,.8);RT.gain.setTargetAtTime(RL*.05,AC.currentTime,1.2)}
 $("snd").onclick=()=>{onA=!onA;$("snd").classList.toggle("on",onA);sound(onA)};
